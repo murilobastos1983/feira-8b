@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quiz — Mitos & Verdades (Edição Games — 8º B — Grupo 2)</title>
+<style>
+  :root{ --bg1:#7c3aed; --bg2:#06b6d4; --bg3:#f97316; --ok:#22c55e; --bad:#ef4444; --ink:#0b1320; }
+  html,body{height:100%}
+  body{ margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial;
+        background:linear-gradient(135deg,var(--bg1),var(--bg2),var(--bg3));
+        display:grid; place-items:center; padding:18px; color:var(--ink); }
+  .app{ width:min(900px,96vw); background:linear-gradient(135deg,#fff, #fff4);
+        border-radius:18px; padding:18px; box-shadow:0 18px 46px rgba(0,0,0,.28); border:3px solid #fff;
+        backdrop-filter: blur(2px); }
+  header{ text-align:center; }
+  header h1{ margin:0 0 4px 0; font-size:clamp(24px,5vw,36px); color:#111; }
+  header p{ margin:0; font-weight:700 }
+  .qcard{ background:#fff; border-radius:16px; padding:16px; margin-top:12px; box-shadow:0 8px 24px rgba(0,0,0,.14); border:2px solid transparent; }
+  .step{ font-weight:900; font-size:12px; letter-spacing:.4px; background:#111827; color:#fff; padding:4px 10px; border-radius:999px; display:inline-block }
+  h2{ margin:10px 0 8px 0; font-size:20px }
+  .opts{ display:grid; gap:10px; margin-top:8px }
+  .btn{ border:0; padding:12px 14px; border-radius:12px; font-weight:800; cursor:pointer; text-align:left; background:#e5e7eb }
+  .btn.good{ background:#dcfce7 } .btn.bad{ background:#fee2e2 }
+  .btn:disabled{ opacity:.85 }
+  .why{ font-size:14px; margin-top:8px }
+  .scorebar{ display:grid; grid-template-columns:1fr auto; align-items:center; gap:10px; margin-top:10px }
+  .bar{ height:12px; background:#e5e7eb; border-radius:999px; overflow:hidden }
+  .fill{ height:100%; width:0%; background:linear-gradient(90deg,#22c55e,#06b6d4); transition:width .3s }
+  .actions{ display:flex; gap:8px; margin-top:10px; flex-wrap:wrap }
+  .pill{ background:#111827; color:#fff; border:0; border-radius:999px; padding:10px 14px; font-weight:900; cursor:pointer }
+  .pill.alt{ background:#9333ea }
+  footer{ margin-top:10px; text-align:center; font-size:12px; opacity:.85 }
+</style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>🎮 Quiz — Mitos & Verdades da Alimentação</h1>
+      <p>Edição Games — 8º B — Grupo 2 • Slogan: <b>Comer bem e viva mais</b></p>
+    </header>
+
+    <div id="quiz"></div>
+
+    <footer>💡 Dica: leia ingredientes e porção; monte o prato: <b>½ cores</b>, <b>¼ grãos</b>, <b>¼ proteína</b>.</footer>
+  </div>
+
+<script>
+const Q = [
+  { q: "“Todo café da manhã precisa de pão.”", opt:["Verdade","Mito"], ok:1,
+    why:"O importante é combinar carboidrato + proteína + fruta (ex.: iogurte+aveia+banana; ovos+fruta). Pão integral é opção, não obrigação."},
+  { q: "“Existe um alimento mágico que resolve tudo.”", opt:["Mito","Verdade"], ok:0,
+    why:"Quem vence é o equilíbrio do dia: ½ prato de cores, ¼ grãos, ¼ proteína."},
+  { q: "“Comer de noite engorda.”", opt:["Mito","Verdade"], ok:0,
+    why:"Não é a hora, é o excesso calórico. De noite, prefira porções leves e equilibradas."},
+  { q: "“Fruta inteira sacia mais do que suco de caixinha.”", opt:["Verdade","Mito"], ok:0,
+    why:"A fruta tem fibras que seguram a fome; suco costuma ter açúcar adicionado."},
+  { q: "“Bebida esportiva é melhor que água no dia a dia da escola.”", opt:["Mito","Verdade"], ok:0,
+    why:"Água resolve na maioria dos dias; esportiva só em treinos longos/intensos."},
+  { q: "“Zero açúcar = pode comer à vontade.”", opt:["Mito","Verdade"], ok:0,
+    why:"Pode ter adoçantes/sódio/gorduras. Olhe ingredientes e porção."},
+  { q: "“Miojo todo dia tá de boa.”", opt:["Verdade","Mito"], ok:1,
+    why:"Geralmente tem muito sódio. Se usar, turbine com ovo + legumes e deixe para às vezes."},
+  { q: "“Proteína + fibra ajudam a segurar a fome.”", opt:["Verdade","Mito"], ok:0,
+    why:"Combos como iogurte+banana, sanduíche integral de queijo ou castanhas aumentam a saciedade."},
+];
+
+let i=0, score=0;
+const el=(t,c)=>{const e=document.createElement(t); if(c) e.className=c; return e;};
+const root=document.getElementById('quiz');
+
+function render(){
+  root.innerHTML='';
+  const card = el('div','qcard');
+  const step = el('div','step'); step.textContent = `PERGUNTA ${i+1} / ${Q.length}`;
+  const h2 = el('h2'); h2.textContent = Q[i].q;
+  const opts = el('div','opts');
+  Q[i].opt.forEach((t,idx)=>{
+    const b = el('button','btn'); b.textContent = t;
+    b.onclick = ()=>choose(idx,b);
+    opts.appendChild(b);
+  });
+  const sb = el('div','scorebar');
+  sb.innerHTML = `<div class="bar"><div class="fill" style="width:${(score/Q.length)*100}%"></div></div><div><b>${score}</b> acertos</div>`;
+  card.append(step,h2,opts,sb);
+  root.appendChild(card);
+}
+
+function choose(idx, btn){
+  const q = Q[i];
+  const all = Array.from(document.querySelectorAll('.btn'));
+  all.forEach(b=>b.disabled=true);
+  const res = el('div','why');
+  if(idx===q.ok){ score++; btn.classList.add('good'); res.style.color='#16a34a'; res.textContent='✅ Acertou!'; }
+  else { btn.classList.add('bad'); all[q.ok].classList.add('good'); res.style.color='#ef4444'; res.textContent='❌ Ops… a correta está marcada em verde.'; }
+  const why = el('div','why'); why.innerHTML = '💡 ' + q.why;
+  const actions = el('div','actions');
+  const next = el('button','pill'); next.textContent = (i<Q.length-1?'Próxima ▶':'Ver resultado'); next.onclick=nextStep;
+  actions.appendChild(next);
+  document.querySelector('.qcard').append(res,why,actions);
+  document.querySelector('.fill').style.width=((score/Q.length)*100)+'%';
+}
+
+function nextStep(){ if(i<Q.length-1){ i++; render(); } else { end(); } }
+
+function end(){
+  root.innerHTML='';
+  const c = el('div','qcard');
+  const pct = Math.round((score/Q.length)*100);
+  c.innerHTML = `<h2>Resultado: ${score}/${Q.length} (${pct}%)</h2>
+                 <div class="why">${pct>=75? '🏆 Mandou bem! Pegue seu selo: <b>Comer bem e viva mais</b>.' : '🚀 Bora tentar de novo até 6/8?'}</div>`;
+  const actions = el('div','actions');
+  const again = el('button','pill'); again.textContent='Jogar de novo'; again.onclick=()=>{i=0;score=0;render();};
+  const share = el('button','pill alt'); share.textContent='Compartilhar'; share.onclick=async()=>{
+    const text=`Fiz ${score}/${Q.length} no Quiz Mitos & Verdades (8º B — Grupo 2)! #ComerBemEVivaMais`;
+    try{ await navigator.share({text}); }catch(e){ await navigator.clipboard.writeText(text); alert('Copiado!'); }
+  };
+  actions.append(again,share);
+  c.appendChild(actions);
+  root.appendChild(c);
+}
+
+render();
+</script>
+</body>
+</html>
